@@ -2,6 +2,8 @@ import { CourseModule, CourseOfferConfig, FaqItem, MethodStep } from '../types/c
 
 export const COURSE_CTA_URL = 'https://o-movimento.pages.dev/cursos/cnt-af825cca';
 export const PRESENTATION_VIDEO_ID = 'y9i8nHFvE5g';
+export const SUPPORT_WHATSAPP_NUMBER = '244951154266';
+export const SUPPORT_WHATSAPP_DISPLAY = '951 154 266';
 
 export const ASSETS = {
   heroStudio: '/assets/aistudio/images__37__7fad815b.jfif',

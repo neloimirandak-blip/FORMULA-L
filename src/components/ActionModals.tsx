@@ -4,6 +4,7 @@ import {
   ExternalLink,
   Lock,
   Mail,
+  MessageCircle,
   MonitorPlay,
   Plus,
   RotateCcw,
@@ -15,6 +16,8 @@ import {
   COURSE_MODULES,
   DEFAULT_OFFER_CONFIG,
   METHOD_STEPS,
+  SUPPORT_WHATSAPP_DISPLAY,
+  SUPPORT_WHATSAPP_NUMBER,
 } from '../data/courseContent';
 import { ActiveModal, CourseOfferConfig, TestimonialItem } from '../types/course';
 
@@ -99,6 +102,17 @@ export function ActionModals({
   const safeCheckoutUrl = sanitizeSafeHttpUrl(config.checkoutUrl) ?? COURSE_CTA_URL;
   const safeMemberUrl = sanitizeSafeHttpUrl(config.memberAreaUrl) ?? COURSE_CTA_URL;
 
+  const buildWhatsAppSupportUrl = () => {
+    const formattedMessage = [
+      `Olá, equipa 6 em 7 – Fórmula de Lançamento!`,
+      ``,
+      `*Nome:* ${supportName.trim()}`,
+      `*Email:* ${supportEmail.trim()}`,
+      `*Mensagem:* ${supportMessage.trim()}`,
+    ].join('\n');
+    return `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent(formattedMessage)}`;
+  };
+
   const handleSupportSubmit = (event: FormEvent) => {
     event.preventDefault();
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -116,6 +130,15 @@ export function ActionModals({
     }
     setSupportError('');
     setSupportSent(true);
+
+    const whatsappUrl = buildWhatsAppSupportUrl();
+    const link = document.createElement('a');
+    link.href = whatsappUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   const handleSaveAdminOffer = (event: FormEvent) => {
@@ -573,21 +596,32 @@ export function ActionModals({
         {activeModal === 'support' && (
           <div>
             <p className="text-xs font-semibold tracking-[0.16em] text-[#C084FC] uppercase">
-              Atendimento
+              Atendimento via WhatsApp
             </p>
             <h2 className="font-display mt-2 pr-10 text-2xl font-semibold text-white">
               Contactos e Suporte
             </h2>
-            <p className="mt-2 text-sm text-zinc-300">
-              Canal direto:{' '}
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-zinc-300">
+              <a
+                href={`https://wa.me/${SUPPORT_WHATSAPP_NUMBER}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-medium text-[#C084FC] underline-offset-4 hover:underline"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                <span>WhatsApp: {SUPPORT_WHATSAPP_DISPLAY}</span>
+              </a>
+              <span aria-hidden="true" className="text-zinc-600">
+                ·
+              </span>
               <a
                 href={`mailto:${config.supportEmail}`}
-                className="inline-flex items-center gap-1.5 font-medium text-[#C084FC] underline-offset-4 hover:underline"
+                className="inline-flex items-center gap-1.5 font-medium text-zinc-300 underline-offset-4 hover:text-[#C084FC] hover:underline"
               >
                 <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{config.supportEmail}</span>
               </a>
-            </p>
+            </div>
 
             {supportSent ? (
               <div className="mt-6 rounded-xl border border-[#C084FC]/40 bg-[#140A24] p-5 text-center">
@@ -596,12 +630,21 @@ export function ActionModals({
                   aria-hidden="true"
                 />
                 <p className="mt-3 text-sm font-semibold text-white">
-                  Mensagem preparada com sucesso
+                  Mensagem pronta para o WhatsApp ({SUPPORT_WHATSAPP_DISPLAY})
                 </p>
-                <p className="mt-1 text-xs text-zinc-300">
-                  A nossa equipa responderá para {supportEmail} através de{' '}
-                  {config.supportEmail}.
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
+                  Caso o WhatsApp não tenha aberto automaticamente, clica no botão
+                  abaixo para enviar a tua mensagem diretamente.
                 </p>
+                <a
+                  href={buildWhatsAppSupportUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="purple-cta-button mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold tracking-wide"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>ABRIR NO WHATSAPP ({SUPPORT_WHATSAPP_DISPLAY})</span>
+                </a>
               </div>
             ) : (
               <form onSubmit={handleSupportSubmit} className="mt-5 space-y-4">
@@ -631,9 +674,10 @@ export function ActionModals({
                 )}
                 <button
                   type="submit"
-                  className="purple-cta-button rounded-xl px-6 py-3 text-xs font-bold tracking-wide"
+                  className="purple-cta-button flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-xs font-bold tracking-wide sm:w-auto"
                 >
-                  ENVIAR MENSAGEM DE SUPORTE
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>ENVIAR MENSAGEM PARA WHATSAPP</span>
                 </button>
               </form>
             )}
